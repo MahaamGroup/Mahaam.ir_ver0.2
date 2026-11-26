@@ -1,17 +1,29 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Phone, MessageCircle, Send, Instagram, X } from 'lucide-react';
 import { siteConfig } from '../../content/siteConfig';
+import { siteCmsStore, CMS_UPDATED_EVENT } from '../../lib/siteCmsStore';
 
 export const SocialFloatBox: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [socialConfig, setSocialConfig] = useState(() => siteCmsStore.getWidgets().socialFloat);
 
-  const phone1 = siteConfig.contact.phone; // ۰۲۱-۲۲۶۶۳۰۰۲
-  const phone2 = siteConfig.contact.phoneSecondary; // ۰۲۱-۲۲۶۶۳۰۰۱
-  const rawPhone1 = siteConfig.contact.rawPhone;
-  const rawPhone2 = siteConfig.contact.rawPhoneSecondary;
-  const defaultWhatsappMsg = encodeURIComponent('با سلام و احترام، جهت دریافت راهنمایی و بررسی شرایط با گروه بین‌المللی مهام ارتباط برقرار می‌نمایم.');
+  useEffect(() => {
+    const handleCmsUpdate = () => {
+      setSocialConfig(siteCmsStore.getWidgets().socialFloat);
+    };
+    window.addEventListener(CMS_UPDATED_EVENT, handleCmsUpdate);
+    return () => window.removeEventListener(CMS_UPDATED_EVENT, handleCmsUpdate);
+  }, []);
+
+  if (!socialConfig.isEnabled) return null;
+
+  const phone1 = socialConfig.phone1 || siteConfig.contact.phone;
+  const phone2 = socialConfig.phone2 || siteConfig.contact.phoneSecondary;
+  const rawPhone1 = phone1.replace(/[^0-9]/g, '');
+  const rawPhone2 = phone2.replace(/[^0-9]/g, '');
+  const encodedMsg = encodeURIComponent(socialConfig.telegramText || 'با سلام و احترام، جهت دریافت راهنمایی و بررسی شرایط با گروه بین‌المللی مهام ارتباط برقرار می‌نمایم.');
 
   const handleMouseEnter = () => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -53,63 +65,87 @@ export const SocialFloatBox: React.FC = () => {
               </button>
             </div>
 
-            {/* Direct Phone Lines */}
+              {/* Direct Phone Lines (Line 1: phone1, Line 2: phone2) */}
             <div className="p-2.5 rounded-xl bg-[#F8F6F1] border border-[#BAC3CE]/30 text-center space-y-1.5">
               <span className="text-[11px] text-slate-500 block">خطوط مستقیم ارتباطی گروه مهام:</span>
-              <div className="flex items-center justify-center gap-2 text-xs font-bold font-sans dir-ltr" dir="ltr">
-                <a href={`tel:${rawPhone1}`} className="text-[#0C2340] hover:text-[#2E7D32] transition-colors">{phone1}</a>
+              <div className="flex items-center justify-center gap-2.5 text-xs font-bold font-mono dir-ltr" dir="ltr">
+                <a 
+                  href={`tel:${rawPhone1}`} 
+                  className="text-[#0C2340] hover:text-[#2E7D32] transition-colors tracking-wide"
+                  title="تماس با خط ۱"
+                >
+                  {phone1}
+                </a>
                 <span className="text-slate-300">|</span>
-                <a href={`tel:${rawPhone2}`} className="text-[#0C2340] hover:text-[#2E7D32] transition-colors">{phone2}</a>
+                <a 
+                  href={`tel:${rawPhone2}`} 
+                  className="text-[#0C2340] hover:text-[#2E7D32] transition-colors tracking-wide"
+                  title="تماس با خط ۲"
+                >
+                  {phone2}
+                </a>
               </div>
             </div>
 
             <div className="space-y-1 pt-1">
-              {/* WhatsApp */}
+              {/* WhatsApp (with pre-filled message & dynamic handle) */}
               <a
-                href={`https://wa.me/${rawPhone1.replace(/[^0-9]/g, '')}?text=${defaultWhatsappMsg}`}
+                href={`https://wa.me/${socialConfig.whatsappNumber.replace(/[^0-9]/g, '') || rawPhone1}?text=${encodedMsg}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-between p-2.5 rounded-xl hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 transition-colors border border-transparent hover:border-emerald-200 group"
+                title="ارسال پیام در واتساپ"
               >
                 <div className="flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
                     <MessageCircle className="w-4 h-4" />
                   </div>
-                  <span className="text-xs font-medium">ارتباط در واتساپ (WhatsApp)</span>
+                  <div className="flex flex-col text-right">
+                    <span className="text-xs font-medium">ارتباط در واتساپ (WhatsApp)</span>
+                    <span className="text-[10px] text-emerald-600 font-mono font-semibold" dir="ltr">{socialConfig.telegramId}</span>
+                  </div>
                 </div>
                 <span className="text-[10px] text-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity">ارسال پیام</span>
               </a>
 
-              {/* Telegram */}
+              {/* Telegram (with pre-filled message & dynamic handle) */}
               <a
-                href="https://t.me/MahaamGroup"
+                href={`https://t.me/${socialConfig.telegramId}?text=${encodedMsg}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-between p-2.5 rounded-xl hover:bg-sky-50 text-slate-700 hover:text-sky-700 transition-colors border border-transparent hover:border-sky-200 group"
+                title="ارسال پیام در تلگرام"
               >
                 <div className="flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
                     <Send className="w-4 h-4" />
                   </div>
-                  <span className="text-xs font-medium">ارتباط در تلگرام (Telegram)</span>
+                  <div className="flex flex-col text-right">
+                    <span className="text-xs font-medium">ارتباط در تلگرام (Telegram)</span>
+                    <span className="text-[10px] text-sky-600 font-mono font-semibold" dir="ltr">@{socialConfig.telegramId}</span>
+                  </div>
                 </div>
-                <span className="text-[10px] text-sky-600 opacity-0 group-hover:opacity-100 transition-opacity">مشاهده</span>
+                <span className="text-[10px] text-sky-600 opacity-0 group-hover:opacity-100 transition-opacity">ارسال پیام</span>
               </a>
 
-              {/* Instagram */}
+              {/* Instagram Direct Message (with pre-filled message & dynamic handle) */}
               <a
-                href="https://instagram.com/mahaamgroup"
+                href={`https://ig.me/m/${socialConfig.instagramId}?text=${encodedMsg}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-between p-2.5 rounded-xl hover:bg-pink-50 text-slate-700 hover:text-pink-700 transition-colors border border-transparent hover:border-pink-200 group"
+                title="ارسال دایرکت در اینستاگرام"
               >
                 <div className="flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center shrink-0">
                     <Instagram className="w-4 h-4" />
                   </div>
-                  <span className="text-xs font-medium">اینستاگرام رسمی (Instagram)</span>
+                  <div className="flex flex-col text-right">
+                    <span className="text-xs font-medium">دایرکت اینستاگرام (Direct)</span>
+                    <span className="text-[10px] text-pink-600 font-mono font-semibold" dir="ltr">{socialConfig.instagramId}</span>
+                  </div>
                 </div>
-                <span className="text-[10px] text-pink-600 opacity-0 group-hover:opacity-100 transition-opacity">دنبال کردن</span>
+                <span className="text-[10px] text-pink-600 opacity-0 group-hover:opacity-100 transition-opacity">ارسال پیام</span>
               </a>
 
               {/* Direct Phone Call 1 */}
@@ -121,7 +157,10 @@ export const SocialFloatBox: React.FC = () => {
                   <div className="w-7 h-7 rounded-lg bg-emerald-100 text-[#2E7D32] flex items-center justify-center shrink-0">
                     <Phone className="w-3.5 h-3.5" />
                   </div>
-                  <span className="text-xs font-medium">تماس تلفنی با خط ۱: {phone1}</span>
+                  <div className="flex items-center gap-1.5 text-right">
+                    <span className="text-xs font-medium">تماس با خط ۱:</span>
+                    <span dir="ltr" className="text-xs font-mono font-bold text-[#2E7D32] tracking-wide inline-block">{phone1}</span>
+                  </div>
                 </div>
                 <span className="text-[10px] text-[#2E7D32] opacity-0 group-hover:opacity-100 transition-opacity">تماس</span>
               </a>
@@ -135,7 +174,10 @@ export const SocialFloatBox: React.FC = () => {
                   <div className="w-7 h-7 rounded-lg bg-emerald-100 text-[#2E7D32] flex items-center justify-center shrink-0">
                     <Phone className="w-3.5 h-3.5" />
                   </div>
-                  <span className="text-xs font-medium">تماس تلفنی با خط ۲: {phone2}</span>
+                  <div className="flex items-center gap-1.5 text-right">
+                    <span className="text-xs font-medium">تماس با خط ۲:</span>
+                    <span dir="ltr" className="text-xs font-mono font-bold text-[#2E7D32] tracking-wide inline-block">{phone2}</span>
+                  </div>
                 </div>
                 <span className="text-[10px] text-[#2E7D32] opacity-0 group-hover:opacity-100 transition-opacity">تماس</span>
               </a>

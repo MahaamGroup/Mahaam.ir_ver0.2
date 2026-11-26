@@ -29,7 +29,13 @@ export interface AudienceItem {
     slug: string;
     title: string;
     description: string;
+    href?: string;
   }[];
+  experienceHighlight?: {
+    title: string;
+    description?: string;
+    items?: string[];
+  };
   faqs: {
     question: string;
     answer: string;
@@ -38,7 +44,11 @@ export interface AudienceItem {
     headline: string;
     description: string;
     buttonText: string;
+    buttonUrl?: string;
   };
+  isHidden?: boolean;
+  isDeleted?: boolean;
+  deletedAt?: string;
 }
 
 export interface JourneyItem {
@@ -75,6 +85,78 @@ export interface JourneyItem {
     description: string;
     buttonText: string;
   };
+  isHidden?: boolean;
+  isDeleted?: boolean;
+  deletedAt?: string;
+}
+
+export interface OpportunityServiceItem {
+  id: string;
+  slug: string;
+  title: string;
+  shortTitle: string;
+  targetAudienceLabel: string;
+  heroHeadline: string;
+  heroSubheadline: string;
+  heroCtaText: string;
+  contextKicker: string;
+  contextTitle: string;
+  contextDescription: string;
+  cooperationKicker: string;
+  cooperationTitle: string;
+  cooperationAreas: {
+    id: string;
+    title: string;
+    description: string;
+  }[];
+  highlightsTitle: string;
+  highlightsSubtitle?: string;
+  highlightsType: 'steps' | 'bullets';
+  highlights: {
+    id: string;
+    title: string;
+    description?: string;
+  }[];
+  roleTitle: string;
+  roleDescription: string;
+  processTitle?: string;
+  processSubtitle?: string;
+  processSteps?: {
+    id: string;
+    num?: string;
+    title: string;
+    description: string;
+  }[];
+  finalCtaHeadline: string;
+  finalCtaDescription?: string;
+  finalCtaButtonText: string;
+  isHidden?: boolean;
+  isDeleted?: boolean;
+  deletedAt?: string;
+}
+
+export interface SpecializedProgramItem {
+  id: string;
+  slug: string;
+  title: string;
+  shortTitle: string;
+  heroHeadline: string;
+  heroSubheadline: string;
+  heroCtaText: string;
+  contextKicker: string;
+  contextTitle: string;
+  contextDescription: string;
+  axesTitle: string;
+  axes: {
+    id: string;
+    title: string;
+    description: string;
+  }[];
+  finalCtaHeadline: string;
+  finalCtaButtonText: string;
+  isHidden?: boolean;
+  isDeleted?: boolean;
+  deletedAt?: string;
 }
 
 export interface AssessmentQuestion {
@@ -104,6 +186,9 @@ export interface InsightArticle {
   content: string[];
   keyTakeaways: string[];
   relatedJourneySlug?: string;
+  isHidden?: boolean;
+  isDeleted?: boolean;
+  deletedAt?: string;
 }
 
 export interface ExperienceStory {
@@ -111,12 +196,19 @@ export interface ExperienceStory {
   slug: string;
   field: string;
   persona: string;
+  region?: string;
   title: string;
+  goal?: string;
+  execution?: string;
+  connectionScope?: string;
   initialSituation: string;
   explorationPhase: string;
   decisionMade: string;
   keyOutcome: string;
   reflection: string;
+  isHidden?: boolean;
+  isDeleted?: boolean;
+  deletedAt?: string;
 }
 
 export interface FAQItem {
@@ -124,4 +216,7 @@ export interface FAQItem {
   category: 'general' | 'audiences' | 'journeys' | 'decision' | 'contact';
   question: string;
   answer: string;
+  isHidden?: boolean;
+  isDeleted?: boolean;
+  deletedAt?: string;
 }

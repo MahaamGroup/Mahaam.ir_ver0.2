@@ -73,7 +73,7 @@ export const assessmentQuestions: AssessmentQuestion[] = [
 ];
 
 export const decisionMatrixData = {
-  title: 'ماتریس تطبیق تصمیم مهام (Mahaam Decision Matrix)',
+  title: 'ماتریس تطبیق تصمیم گروه مهام (Mahaam Decision Matrix)',
   description: 'این چارچوب بر اساس سه متغیر: سطح سابقه حرفه‌ای، میزان سرمایه در دسترس و افق زمانی کاربر، نقطه شروع منطقی را مشخص می‌کند.',
   columns: ['موقعیت مخاطب', 'هدف اولیه', 'مسیر منطقی شروع (Journey)', 'خروجی مورد انتظار'],
   rows: [

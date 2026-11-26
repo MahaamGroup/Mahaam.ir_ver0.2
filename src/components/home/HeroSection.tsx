@@ -1,182 +1,183 @@
-import React from 'react';
-import { ArrowLeft, Compass, ShieldCheck, Layers } from 'lucide-react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ChevronDown } from 'lucide-react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { editorialMedia } from '../../content/editorialMedia';
+import { siteCmsStore, CMS_UPDATED_EVENT, CmsPageContent } from '../../lib/siteCmsStore';
+import { AnimatedCounter } from '../ui/AnimatedCounter';
 
 interface HeroSectionProps {
   onNavigate: (path: string) => void;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
+  const [homePage, setHomePage] = useState<CmsPageContent>(() => siteCmsStore.getPageContent('home'));
+  const [heroMetrics, setHeroMetrics] = useState(() =>
+    siteCmsStore.getActiveCredibility().executiveStats.slice(0, 3)
+  );
+
+  useEffect(() => {
+    const sync = () => {
+      setHomePage(siteCmsStore.getPageContent('home'));
+      setHeroMetrics(siteCmsStore.getActiveCredibility().executiveStats.slice(0, 3));
+    };
+    window.addEventListener(CMS_UPDATED_EVENT, sync);
+    return () => window.removeEventListener(CMS_UPDATED_EVENT, sync);
+  }, []);
+
+  const heroRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.03, 1.12]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.2]);
+
+  if (homePage.heroVisible === false || homePage.heroDeleted) {
+    return null;
+  }
+
+  const scrollToBelowHero = () => {
+    const el =
+      document.getElementById('positioning-section') ||
+      document.getElementById('opportunity-areas') ||
+      document.getElementById('audiences-spotlight');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#081525] via-[#0C2340] to-[#0A1B30] text-white pt-32 pb-24 md:pt-40 md:pb-32 border-b border-white/10">
-      
-      {/* Background Decorative Grid & Subtle Coordinates */}
-      <div 
-        className="absolute inset-0 pointer-events-none opacity-10"
-        style={{
-          backgroundImage: `radial-gradient(rgba(159, 201, 232, 0.4) 1px, transparent 1px)`,
-          backgroundSize: '36px 36px'
-        }}
+    <section
+      ref={heroRef}
+      className="relative min-h-[92vh] flex flex-col justify-between overflow-hidden bg-[#081525] text-white pt-32 pb-10 md:pt-40 md:pb-14"
+    >
+      {/* Full-Bleed Parallax Architectural Backdrop */}
+      <motion.div
+        style={{ y: bgY, scale: bgScale }}
+        className="absolute inset-0 -top-6 -bottom-12 will-change-transform pointer-events-none"
+        aria-hidden="true"
+      >
+        <img
+          src={homePage.heroImage || editorialMedia.heroPavilion.src}
+          alt={homePage.heroAlt || editorialMedia.heroPavilion.alt}
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-cover object-center opacity-55"
+        />
+      </motion.div>
+
+      {/* Atmospheric Multi-Layer Scrim for Guaranteed Ink Contrast */}
+      <div
+        className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#081525] via-[#0C2340]/72 to-[#081525]/68"
+        aria-hidden="true"
+      />
+      <div
+        className="absolute inset-0 pointer-events-none bg-gradient-to-l from-[#081525]/88 via-[#081525]/40 to-transparent"
         aria-hidden="true"
       />
 
-      {/* Atmospheric Diffuse Bloom */}
-      <motion.div 
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 0.15, scale: 1 }}
-        transition={{ duration: 1.5, ease: "easeOut" }}
-        className="absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-[#3658B6] rounded-full blur-3xl pointer-events-none"
-        aria-hidden="true"
-      />
-      <motion.div 
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 0.2, scale: 1 }}
-        transition={{ duration: 1.8, delay: 0.2, ease: "easeOut" }}
-        className="absolute bottom-10 left-10 w-[400px] h-[400px] bg-[#0D5A63] rounded-full blur-3xl pointer-events-none"
-        aria-hidden="true"
-      />
-
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          
-          {/* Right Column: Hero Content */}
-          <motion.div 
-            initial={{ opacity: 0, y: 24 }}
+      {/* Main Centered/Right-Aligned Editorial Composition */}
+      <motion.div
+        style={{ opacity: contentOpacity }}
+        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full my-auto py-8"
+      >
+        <div className="max-w-3xl space-y-7 text-right">
+          {/* Typographic Kicker */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 space-y-7 text-right"
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="inline-flex items-center gap-2.5 text-xs font-semibold text-[#9FC9E8] tracking-wide"
           >
-            
-            {/* Context Kicker */}
-            <motion.div 
-              initial={{ opacity: 0, x: 15 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="inline-flex items-center gap-2 text-xs font-medium text-[#9FC9E8]"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#6DA616]" />
-              <span>پلتفرم جامع تصمیم‌گیری و راهبری مسیرهای فرامرزی</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-slate-400">نسخه ۲.۰ سازمانی</span>
-            </motion.div>
-
-            {/* H1 Headline */}
-            <motion.h1 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-bold leading-[1.3] tracking-tight text-white max-w-2xl text-balance"
-            >
-              فرصت‌های بزرگ، از شناخت درست آغاز می‌شوند.
-            </motion.h1>
-
-            {/* Subheadline */}
-            <motion.p 
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl"
-            >
-              گروه بین‌المللی مهام همراه افراد، متخصصان، مدیران و سازمان‌هاست تا فرصت‌های توسعه، ارتباطات حرفه‌ای و تجربه‌های بین‌المللی متناسب با شرایط واقعی خود را بهتر بشناسند.
-            </motion.p>
-
-            {/* Explanatory Callout */}
-            <motion.p 
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="text-sm text-slate-300/90 leading-relaxed max-w-xl pr-3 border-r-2 border-[#3658B6]"
-            >
-              هر فرد و هر مجموعه، شرایط متفاوتی دارد. به همین دلیل گروه مهام به جای ارائه یک مسیر یکسان برای همه، ابتدا به شناخت شرایط، اهداف و ظرفیت‌های شما کمک می‌کند تا مسیر مناسب‌تر مشخص شود.
-            </motion.p>
-
-            {/* Primary & Secondary Actions */}
-            <motion.div 
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-              className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4"
-            >
-              <button
-                onClick={() => onNavigate('/decision-engine')}
-                className="inline-flex items-center justify-center gap-3 px-7 py-3.5 text-sm font-semibold text-white bg-[#3658B6] hover:bg-[#2B4696] active:scale-[0.98] rounded-xl shadow-lg shadow-[#3658B6]/25 transition-all duration-200 cursor-pointer"
-              >
-                <span>مسیر مناسب خود را پیدا کنید</span>
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-
-              <button
-                onClick={() => onNavigate('/about')}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-medium text-slate-200 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-all duration-200 cursor-pointer"
-              >
-                <span>آشنایی با رویکرد گروه مهام</span>
-              </button>
-            </motion.div>
-
-            {/* Credibility Keypoints */}
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.6 }}
-              className="pt-4 flex flex-wrap items-center gap-y-2 gap-x-6 text-xs text-slate-400"
-            >
-              <div className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#6DA616]" />
-                <span>بررسی عاری از مبالغه و فشار فروش</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Layers className="w-4 h-4 text-[#9FC9E8]" />
-                <span>طراحی چندسناریویی متناسب با شرایط واقعی</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Compass className="w-4 h-4 text-[#9FC9E8]" />
-                <span>پشتیبانی گام‌به‌گام تا استقرار نهایی</span>
-              </div>
-            </motion.div>
-
+            <span>{homePage.heroKicker || 'توسعه کسب‌وکار، برنامه‌های تخصصی و فرصت‌های اقتصادی'}</span>
+            <span aria-hidden="true" className="text-white/35">·</span>
+            <span className="text-slate-300 font-sans text-[11px] tracking-wider uppercase">
+              {homePage.heroKickerEn || 'Mahaam International Group'}
+            </span>
           </motion.div>
 
-          {/* Left Column: Visual Focal Anchor */}
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 relative"
+          {/* Display H1 */}
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="text-3xl sm:text-5xl lg:text-[3.5rem] font-bold leading-[1.24] tracking-tight text-white text-balance"
           >
-            <div className="relative rounded-2xl overflow-hidden border border-white/15 shadow-2xl bg-[#081525]">
-              <img 
-                src="/images/hero_international_consultation_1794322855600.jpg"
-                alt="فضای گفت‌وگوی استراتژیک و مشاوره معماری بین‌المللی گروه مهام"
-                referrerPolicy="no-referrer"
-                className="w-full h-[380px] sm:h-[440px] object-cover transition-transform duration-700 hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#081525]/90 via-[#081525]/30 to-transparent pointer-events-none" />
+            {homePage.heroTitle || 'فرصت‌های بین‌المللی برای توسعه فعالیت، کسب‌وکار و سرمایه‌گذاری'}
+          </motion.h1>
 
-              {/* Discreet Editorial Caption Card inside Image */}
-              <motion.div 
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.7 }}
-                className="absolute bottom-4 right-4 left-4 p-4 rounded-xl bg-[#0C2340]/90 backdrop-blur-md border border-white/10 text-right"
-              >
-                <div className="flex items-center justify-between text-xs text-[#9FC9E8] mb-1">
-                  <span className="font-semibold">Mahaam Decision Framework</span>
-                  <span>گام اول: شناخت</span>
-                </div>
-                <p className="text-xs text-slate-200 leading-snug">
-                  «تصمیم‌گیری آگاهانه زمانی شکل می‌گیرد که ابعاد حقوقی، مالی و حرفه‌ای در هماهنگی کامل ارزیابی شوند.»
-                </p>
-              </motion.div>
-            </div>
+          {/* Narrative Subheadline */}
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl text-justify text-justify-inter-word"
+          >
+            {homePage.heroSubtitle ||
+              'گروه مهام با تجربه بین‌المللی و شبکه ارتباطی خود، زمینه توسعه کسب‌وکار، فعالیت حرفه‌ای و فرصت‌های اقتصادی در بازارهای منتخب را فراهم می‌کند.'}
+          </motion.p>
 
-            {/* Corner Decorative Coordinate Marker */}
-            <div className="absolute -bottom-3 -right-3 w-8 h-8 border-b-2 border-r-2 border-[#9FC9E8]/40 pointer-events-none hidden sm:block" />
-            <div className="absolute -top-3 -left-3 w-8 h-8 border-t-2 border-l-2 border-[#9FC9E8]/40 pointer-events-none hidden sm:block" />
+          {/* Clean Action Cluster */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-6"
+          >
+            <button
+              type="button"
+              onClick={() => onNavigate(homePage.heroButtonPrimaryUrl || '/contact#contact-form-section')}
+              className="inline-flex items-center justify-center gap-3 px-8 py-4 text-sm font-semibold text-white bg-[#3658B6] hover:bg-[#2B4696] active:scale-[0.98] rounded-xl shadow-xl shadow-[#3658B6]/25 transition-all duration-200 cursor-pointer whitespace-nowrap"
+            >
+              <span>{homePage.heroButtonPrimaryText || 'درخواست جلسه تخصصی'}</span>
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate(homePage.heroButtonSecondaryUrl || '/opportunities')}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-medium text-slate-200 hover:text-white border border-white/20 hover:border-white/40 bg-white/5 hover:bg-white/10 backdrop-blur-sm rounded-xl transition-all duration-200 cursor-pointer whitespace-nowrap"
+            >
+              <span>{homePage.heroButtonSecondaryText || 'بررسی فرصت‌ها'}</span>
+            </button>
           </motion.div>
-
         </div>
-      </div>
+      </motion.div>
 
+      {/* Bottom Hairline Proof & Scroll Cue Band */}
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, delay: 0.34, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-8 border-t border-white/15"
+      >
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="grid grid-cols-3 gap-6 sm:gap-10 max-w-2xl text-right">
+            {heroMetrics.map((stat, idx) => (
+              <div key={idx} className="space-y-1">
+                <div className="text-lg sm:text-2xl font-bold text-white">
+                  <AnimatedCounter value={stat.value} />
+                </div>
+                <div className="text-[11px] sm:text-xs text-slate-300 leading-snug">
+                  {stat.label}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={scrollToBelowHero}
+            className="hidden md:inline-flex items-center gap-2 text-xs text-slate-300 hover:text-white transition-colors cursor-pointer group self-end md:self-auto"
+          >
+            <span>بررسی حوزه‌های فرصت</span>
+            <span className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center group-hover:border-white/50 group-hover:translate-y-0.5 transition-all">
+              <ChevronDown className="w-4 h-4" />
+            </span>
+          </button>
+        </div>
+      </motion.div>
     </section>
   );
 };

@@ -64,9 +64,25 @@ import {
   Save,
   Radio,
   Wifi,
-  WifiOff
+  WifiOff,
+  Palette,
+  Sliders,
+  FileCheck2,
+  FileText,
+  Menu as MenuIcon,
+  Upload,
+  Archive,
+  Award
 } from 'lucide-react';
 import { useDocumentMeta } from '../../lib/useDocumentMeta';
+import { siteCmsStore, CMS_UPDATED_EVENT } from '../../lib/siteCmsStore';
+import { PagesCmsEditor } from '../admin/cms/PagesCmsEditor';
+import { MenusFooterEditor } from '../admin/cms/MenusFooterEditor';
+import { WidgetsMessagesEditor } from '../admin/cms/WidgetsMessagesEditor';
+import { FormBuilderEditor } from '../admin/cms/FormBuilderEditor';
+import { ThemeStudioEditor } from '../admin/cms/ThemeStudioEditor';
+import { CredibilityCmsEditor } from '../admin/cms/CredibilityCmsEditor';
+import { CmsTrashRecoveryPanel } from '../admin/cms/CmsTrashRecoveryPanel';
 
 interface AdminAssessmentsPageProps {
   onNavigate: (path: string) => void;
@@ -88,7 +104,57 @@ export const AdminAssessmentsPage: React.FC<AdminAssessmentsPageProps> = ({ onNa
   const [loginError, setLoginError] = useState('');
 
   // Active navigation tab
-  const [activeTab, setActiveTab] = useState<'cases' | 'chats' | 'trash' | 'users' | 'ai_knowledge'>('cases');
+  const [activeTab, setActiveTab] = useState<
+    'cases' | 'chats' | 'trash' | 'users' | 'ai_knowledge' | 'cms_pages' | 'cms_menus' | 'cms_credibility' | 'cms_widgets' | 'cms_forms' | 'cms_theme'
+  >('cases');
+
+  // Hidden file input ref for JSON backup restore
+  const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+
+  // Export CMS backup JSON file
+  const handleExportBackup = () => {
+    const jsonStr = siteCmsStore.exportBackupJson();
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mahaam-portal-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  // Import CMS backup JSON file
+  const handleImportBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const text = event.target?.result as string;
+      if (text) {
+        const success = siteCmsStore.importBackupJson(text);
+        if (success) {
+          alert('فایل پشتیبان سامانه با موفقیت بارگذاری و اعمال شد.');
+          window.location.reload();
+        } else {
+          alert('خطا در اعتبارسنجی فایل پشتیبان JSON. ساختار فایل نامعتبر است.');
+        }
+      }
+    };
+    reader.readAsText(file);
+    // Reset input
+    e.target.value = '';
+  };
+
+  // Reset entire CMS to defaults
+  const handleResetSiteDefaults = () => {
+    if (confirm('هشدار: آیا مایلید کلیه تنظیمات محتوا، منوها، فرم‌ها، استایل و ویجت‌های سایت به تنظیمات اولیه شرکت بازنشانی شوند؟')) {
+      siteCmsStore.resetToFactoryDefaults();
+      alert('تمامی تنظیمات وب‌سایت به حالت پیش‌فرض بازنشانی گردیدند.');
+      window.location.reload();
+    }
+  };
 
   // Presence state
   const [isExpertsOnline, setIsExpertsOnline] = useState<boolean>(() => authStore.areExpertsOnline());
@@ -128,7 +194,8 @@ export const AdminAssessmentsPage: React.FC<AdminAssessmentsPageProps> = ({ onNa
   // --------------------------------------------------------------------------
   // TRASH STATE
   // --------------------------------------------------------------------------
-  const [trashTab, setTrashTab] = useState<'cases' | 'chats'>('cases');
+  const [trashTab, setTrashTab] = useState<'cases' | 'chats' | 'cms'>('cases');
+  const [trashedCmsCount, setTrashedCmsCount] = useState<number>(() => siteCmsStore.getTrashedCmsItems().length);
 
   // --------------------------------------------------------------------------
   // USER MANAGEMENT STATE (Admin only)
@@ -197,13 +264,16 @@ export const AdminAssessmentsPage: React.FC<AdminAssessmentsPageProps> = ({ onNa
   useEffect(() => {
     loadData();
     const handleCaseUpdate = () => loadData();
+    const handleCmsUpdate = () => setTrashedCmsCount(siteCmsStore.getTrashedCmsItems().length);
     window.addEventListener('mahaam_assessments_updated', handleCaseUpdate);
+    window.addEventListener(CMS_UPDATED_EVENT, handleCmsUpdate);
     const unsubChats = chatStore.subscribe(loadData);
     const unsubAi = aiKnowledgeStore.subscribe(() => {
       setAiConfig(aiKnowledgeStore.getConfig());
     });
     return () => {
       window.removeEventListener('mahaam_assessments_updated', handleCaseUpdate);
+      window.removeEventListener(CMS_UPDATED_EVENT, handleCmsUpdate);
       unsubChats();
       unsubAi();
     };
@@ -677,6 +747,46 @@ export const AdminAssessmentsPage: React.FC<AdminAssessmentsPageProps> = ({ onNa
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              {/* Hidden file input for import */}
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleImportBackup}
+                accept=".json"
+                className="hidden"
+              />
+
+              {isAdmin && (
+                <>
+                  <button
+                    onClick={handleExportBackup}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600/80 hover:bg-emerald-600 text-white text-xs font-medium transition-colors cursor-pointer shadow-xs"
+                    title="دانلود فایل پشتیبان کامل تنظیمات سایت"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>خروجی پشتیبان (JSON)</span>
+                  </button>
+
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600/80 hover:bg-blue-600 text-white text-xs font-medium transition-colors cursor-pointer shadow-xs"
+                    title="بارگذاری فایل پشتیبان JSON"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>ورودی پشتیبان (JSON)</span>
+                  </button>
+
+                  <button
+                    onClick={handleResetSiteDefaults}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white text-xs font-medium transition-colors border border-white/20 cursor-pointer"
+                    title="بازنشانی تمام داده‌ها و تنظیمات سایت به مقادیر اولیه شرکت"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 text-amber-300" />
+                    <span>بازنشانی پیش‌فرض</span>
+                  </button>
+                </>
+              )}
+
               <button
                 onClick={() => {
                   setNewSelfUsername(currentUser.username);
@@ -685,7 +795,7 @@ export const AdminAssessmentsPage: React.FC<AdminAssessmentsPageProps> = ({ onNa
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors border border-white/20 cursor-pointer"
               >
                 <KeyRound className="w-3.5 h-3.5 text-amber-300" />
-                <span>تغییر نام کاربری / رمز عبور</span>
+                <span>تغییر رمز عبور</span>
               </button>
 
               <button
@@ -693,7 +803,7 @@ export const AdminAssessmentsPage: React.FC<AdminAssessmentsPageProps> = ({ onNa
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-600/80 hover:bg-red-600 text-white text-xs font-medium transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span>خروج از حساب</span>
+                <span>خروج</span>
               </button>
             </div>
 
@@ -732,20 +842,94 @@ export const AdminAssessmentsPage: React.FC<AdminAssessmentsPageProps> = ({ onNa
             </button>
 
             {isAdmin && (
-              <button
-                onClick={() => setActiveTab('ai_knowledge')}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  activeTab === 'ai_knowledge'
-                    ? 'bg-white text-[#0C2340] shadow-md'
-                    : 'bg-white/10 text-white hover:bg-white/20'
-                }`}
-              >
-                <BookOpen className="w-4 h-4 text-purple-600" />
-                <span>پایگاه دانش هوش مصنوعی (مدیر ارشد)</span>
-                <span className="text-[10px] bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded-full font-mono">
-                  {aiConfig.items.length}
-                </span>
-              </button>
+              <>
+                <button
+                  onClick={() => setActiveTab('cms_pages')}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    activeTab === 'cms_pages'
+                      ? 'bg-white text-[#0C2340] shadow-md'
+                      : 'bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                >
+                  <FileText className="w-4 h-4 text-blue-500" />
+                  <span>مدیریت محتوا و صفحات (CMS)</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveTab('cms_menus')}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    activeTab === 'cms_menus'
+                      ? 'bg-white text-[#0C2340] shadow-md'
+                      : 'bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                >
+                  <MenuIcon className="w-4 h-4 text-cyan-400" />
+                  <span>منوها و فوتر</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveTab('cms_forms')}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    activeTab === 'cms_forms'
+                      ? 'bg-white text-[#0C2340] shadow-md'
+                      : 'bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                >
+                  <FileCheck2 className="w-4 h-4 text-emerald-400" />
+                  <span>فرم‌ساز و پرسشنامه‌ها</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveTab('cms_widgets')}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    activeTab === 'cms_widgets'
+                      ? 'bg-white text-[#0C2340] shadow-md'
+                      : 'bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                >
+                  <Sliders className="w-4 h-4 text-amber-400" />
+                  <span>ویجت‌ها و پیام‌ها</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveTab('cms_credibility')}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    activeTab === 'cms_credibility'
+                      ? 'bg-white text-[#0C2340] shadow-md'
+                      : 'bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                >
+                  <Award className="w-4 h-4 text-emerald-400" />
+                  <span>رویدادها، پروژه‌ها، مجوزها و مشتریان</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveTab('cms_theme')}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    activeTab === 'cms_theme'
+                      ? 'bg-white text-[#0C2340] shadow-md'
+                      : 'bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                >
+                  <Palette className="w-4 h-4 text-pink-400" />
+                  <span>استودیو تم و استایل</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveTab('ai_knowledge')}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    activeTab === 'ai_knowledge'
+                      ? 'bg-white text-[#0C2340] shadow-md'
+                      : 'bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                >
+                  <BookOpen className="w-4 h-4 text-purple-400" />
+                  <span>پایگاه دانش AI</span>
+                  <span className="text-[10px] bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded-full font-mono">
+                    {aiConfig.items.length}
+                  </span>
+                </button>
+              </>
             )}
 
             <button
@@ -759,7 +943,7 @@ export const AdminAssessmentsPage: React.FC<AdminAssessmentsPageProps> = ({ onNa
               <Trash2 className="w-4 h-4 text-red-500" />
               <span>سطل آشغال</span>
               <span className="text-[10px] bg-red-100 text-red-800 px-1.5 py-0.5 rounded-full font-mono">
-                {trashedCases.length + trashedChats.length}
+                {trashedCases.length + trashedChats.length + trashedCmsCount}
               </span>
             </button>
 
@@ -773,7 +957,7 @@ export const AdminAssessmentsPage: React.FC<AdminAssessmentsPageProps> = ({ onNa
                 }`}
               >
                 <Users className="w-4 h-4 text-amber-500" />
-                <span>مدیریت کارشناسان و دسترسی‌ها (ادمین)</span>
+                <span>کارشناسان و دسترسی‌ها</span>
                 <span className="text-[10px] bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded-full font-mono">
                   {allUsers.length}
                 </span>
@@ -1701,25 +1885,25 @@ export const AdminAssessmentsPage: React.FC<AdminAssessmentsPageProps> = ({ onNa
           )}
 
           {/* ================================================================ */}
-          {/* TAB 4: TRASH CAN (Cases & Chats)                                 */}
+          {/* TAB 4: TRASH CAN (Cases, Chats & CMS Content)                    */}
           {/* ================================================================ */}
           {activeTab === 'trash' && (
             <div className="space-y-6">
-              <div className="bg-white rounded-3xl p-5 border border-[#BAC3CE]/40 shadow-sm flex items-center justify-between">
+              <div className="bg-white rounded-3xl p-5 border border-[#BAC3CE]/40 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-base font-bold text-[#0C2340] flex items-center gap-2">
                     <Trash2 className="w-5 h-5 text-red-500" />
                     <span>سطل زباله و موارد حذف‌شده</span>
                   </h3>
                   <p className="text-xs text-slate-500 mt-1 text-justify text-justify-inter-word">
-                    موارد انتقال‌یافته به سطل زباله قابل بازیابی مجدد هستند یا می‌توانید آن‌ها را به صورت دائمی حذف فرمایید.
+                    تمامی پرونده‌ها، گفتگوها و محتوای حذف‌شده بخش‌های سایت در اینجا نگهداری شده و با یک کلیک قابل بازیابی مجدد هستند.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => setTrashTab('cases')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap ${
                       trashTab === 'cases' ? 'bg-[#0C2340] text-white' : 'bg-[#EEF1F3] text-slate-700'
                     }`}
                   >
@@ -1727,16 +1911,26 @@ export const AdminAssessmentsPage: React.FC<AdminAssessmentsPageProps> = ({ onNa
                   </button>
                   <button
                     onClick={() => setTrashTab('chats')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap ${
                       trashTab === 'chats' ? 'bg-[#0C2340] text-white' : 'bg-[#EEF1F3] text-slate-700'
                     }`}
                   >
                     چت‌ها ({trashedChats.length})
                   </button>
+                  <button
+                    onClick={() => setTrashTab('cms')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap ${
+                      trashTab === 'cms' ? 'bg-[#0C2340] text-white' : 'bg-[#EEF1F3] text-slate-700'
+                    }`}
+                  >
+                    محتوای سایت ({trashedCmsCount})
+                  </button>
                 </div>
               </div>
 
-              {trashTab === 'cases' ? (
+              {trashTab === 'cms' ? (
+                <CmsTrashRecoveryPanel />
+              ) : trashTab === 'cases' ? (
                 trashedCases.length > 0 ? (
                   <div className="space-y-3">
                     {trashedCases.map((tc) => (
@@ -1942,6 +2136,48 @@ export const AdminAssessmentsPage: React.FC<AdminAssessmentsPageProps> = ({ onNa
               </div>
 
             </div>
+          )}
+
+          {/* ================================================================ */}
+          {/* TAB: CMS PAGES & SECTIONS (Side-by-Side Editor & Live Preview)   */}
+          {/* ================================================================ */}
+          {activeTab === 'cms_pages' && isAdmin && (
+            <PagesCmsEditor onNavigate={onNavigate} />
+          )}
+
+          {/* ================================================================ */}
+          {/* TAB: CMS MENUS & FOOTER BUILDER                                  */}
+          {/* ================================================================ */}
+          {activeTab === 'cms_menus' && isAdmin && (
+            <MenusFooterEditor />
+          )}
+
+          {/* ================================================================ */}
+          {/* TAB: CMS MULTI-STEP FORMS BUILDER & SUBMISSIONS                  */}
+          {/* ================================================================ */}
+          {activeTab === 'cms_forms' && isAdmin && (
+            <FormBuilderEditor onNavigate={onNavigate} />
+          )}
+
+          {/* ================================================================ */}
+          {/* TAB: CMS WIDGETS & SYSTEM MESSAGES                               */}
+          {/* ================================================================ */}
+          {activeTab === 'cms_widgets' && isAdmin && (
+            <WidgetsMessagesEditor />
+          )}
+
+          {/* ================================================================ */}
+          {/* TAB: CMS CREDIBILITY, EVENTS, PROJECTS, LICENSES & CLIENTS       */}
+          {/* ================================================================ */}
+          {activeTab === 'cms_credibility' && isAdmin && (
+            <CredibilityCmsEditor onNavigate={onNavigate} />
+          )}
+
+          {/* ================================================================ */}
+          {/* TAB: CMS THEME & VISUAL STYLE STUDIO                             */}
+          {/* ================================================================ */}
+          {activeTab === 'cms_theme' && isAdmin && (
+            <ThemeStudioEditor />
           )}
 
         </div>

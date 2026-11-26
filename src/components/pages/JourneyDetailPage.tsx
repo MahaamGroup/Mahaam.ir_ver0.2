@@ -1,7 +1,9 @@
 import React from 'react';
-import { Breadcrumbs } from '../layout/Breadcrumbs';
 import { JourneyItem } from '../../types';
-import { ArrowLeft, CheckCircle2, AlertCircle, Compass, ListOrdered, CheckSquare } from 'lucide-react';
+import { editorialMedia } from '../../content/editorialMedia';
+import { EditorialPageHero } from '../ui/EditorialPageHero';
+import { ParallaxImageBand } from '../ui/ParallaxImageBand';
+import { ArrowLeft, CheckCircle2, AlertCircle, CheckSquare } from 'lucide-react';
 import { useDocumentMeta } from '../../lib/useDocumentMeta';
 
 interface JourneyDetailPageProps {
@@ -13,46 +15,34 @@ export const JourneyDetailPage: React.FC<JourneyDetailPageProps> = ({ journey, o
   useDocumentMeta({
     title: `${journey.title} | مسیرهای اقدام گروه مهام`,
     description: journey.heroDescription,
-    canonicalPath: `/journeys/${journey.slug}`
+    canonicalPath: `/journeys/${journey.slug}`,
   });
+
   return (
     <div className="bg-[#F8F6F1] min-h-screen">
-      <Breadcrumbs
-        items={[
+      <EditorialPageHero
+        breadcrumbs={[
           { label: 'مسیرهای بین‌المللی', path: '/journeys' },
-          { label: journey.title }
+          { label: journey.title },
         ]}
         onNavigate={onNavigate}
-      />
-
-      {/* Hero Section */}
-      <section className="bg-gradient-to-b from-[#081525] to-[#0C2340] text-white py-16 md:py-24 border-b border-white/10 text-right">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#9FC9E8]">
-            <Compass className="w-4 h-4" />
-            <span>{journey.stageBadge}</span>
+        kicker="مسیر اقدام اختصاصی"
+        kickerEn={journey.stageBadge}
+        title={journey.heroHeadline}
+        subtitle={journey.heroSubheadline}
+        description={journey.heroDescription}
+        imageSrc={editorialMedia.proofColonnade.src}
+        imageAlt={editorialMedia.proofColonnade.alt}
+      >
+        <div className="space-y-6 pt-2">
+          <div className="pt-3 border-t border-white/10 text-xs text-slate-300">
+            <span>مخاطب اصلی: </span>
+            <span className="text-white font-semibold">{journey.targetAudience}</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white leading-tight">
-            {journey.heroHeadline}
-          </h1>
-
-          <p className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-3xl">
-            {journey.heroSubheadline}
-          </p>
-
-          <p className="text-sm text-slate-300 leading-relaxed max-w-2xl">
-            {journey.heroDescription}
-          </p>
-
-          <div className="pt-2 flex flex-wrap gap-2 text-xs text-slate-400">
-            <span>مخاطب اصلی:</span>
-            <span className="text-white font-medium">{journey.targetAudience}</span>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
             <button
+              type="button"
               onClick={() => onNavigate('/decision-engine')}
               className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-xs font-semibold text-white bg-[#3658B6] hover:bg-[#2B4696] rounded-xl shadow-lg transition-colors cursor-pointer"
             >
@@ -61,30 +51,31 @@ export const JourneyDetailPage: React.FC<JourneyDetailPageProps> = ({ journey, o
             </button>
 
             <button
+              type="button"
               onClick={() => onNavigate('/contact')}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-xs font-medium text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-xs font-medium text-white bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 rounded-xl transition-colors cursor-pointer"
             >
               <span>{journey.secondaryCtaText}</span>
             </button>
           </div>
         </div>
-      </section>
+      </EditorialPageHero>
 
       {/* Overview Section */}
-      <section className="py-16 md:py-20 border-b border-[#BAC3CE]/40 text-right">
+      <section className="py-16 md:py-24 border-b border-[#BAC3CE]/40 text-right">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <span className="text-xs font-semibold text-[#0D5A63] block">هدف راهبردی</span>
           <h2 className="text-2xl sm:text-3xl font-bold text-[#0C2340]">
             {journey.overviewTitle}
           </h2>
-          <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-3xl">
+          <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-3xl text-justify text-justify-inter-word">
             {journey.overviewDescription}
           </p>
         </div>
       </section>
 
       {/* Steps Timeline Section */}
-      <section className="py-16 md:py-20 bg-[#EEF1F3] border-b border-[#BAC3CE]/40 text-right">
+      <section className="py-16 md:py-24 bg-[#EEF1F3] border-b border-[#BAC3CE]/40 text-right">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div>
             <span className="text-xs font-semibold text-[#0D5A63] block mb-1">فرآیند اجرایی</span>
@@ -93,25 +84,25 @@ export const JourneyDetailPage: React.FC<JourneyDetailPageProps> = ({ journey, o
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 border border-[#BAC3CE]/50 rounded-3xl overflow-hidden bg-white">
             {journey.steps.map((st, idx) => (
-              <div 
+              <div
                 key={idx}
-                className="bg-white rounded-2xl p-7 border border-[#BAC3CE]/40 shadow-sm flex flex-col justify-between space-y-4"
+                className="p-7 border-[#BAC3CE]/40 border-b last:border-b-0 md:border-b-0 md:odd:border-l md:[&:nth-child(n+3)]:border-t flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold font-sans text-white bg-[#0C2340] px-2.5 py-1 rounded-md">
+                    <span className="text-lg font-bold font-sans text-[#3658B6] tabular-nums">
                       گام {st.stepNumber}
                     </span>
-                    <span className="text-xs text-slate-400">مرحله {idx + 1} از ۴</span>
+                    <span className="text-xs text-slate-400 tabular-nums">مرحله {idx + 1} از ۴</span>
                   </div>
 
                   <h3 className="text-base font-bold text-[#0C2340]">
                     {st.title}
                   </h3>
 
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed text-justify text-justify-inter-word">
                     {st.description}
                   </p>
                 </div>
@@ -122,11 +113,9 @@ export const JourneyDetailPage: React.FC<JourneyDetailPageProps> = ({ journey, o
       </section>
 
       {/* Suitability & Considerations Section */}
-      <section className="py-16 md:py-20 border-b border-[#BAC3CE]/40 text-right">
+      <section className="py-16 md:py-24 border-b border-[#BAC3CE]/40 text-right">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            
-            {/* Suitable For */}
             <div className="bg-white rounded-2xl p-7 border border-[#BAC3CE]/40 shadow-sm space-y-4">
               <div className="flex items-center gap-2 text-[#0D5A63] font-bold">
                 <CheckSquare className="w-5 h-5 text-[#6DA616]" />
@@ -142,7 +131,6 @@ export const JourneyDetailPage: React.FC<JourneyDetailPageProps> = ({ journey, o
               </ul>
             </div>
 
-            {/* Considerations */}
             <div className="bg-white rounded-2xl p-7 border border-[#BAC3CE]/40 shadow-sm space-y-4">
               <div className="flex items-center gap-2 text-[#0C2340] font-bold">
                 <AlertCircle className="w-5 h-5 text-[#3658B6]" />
@@ -157,13 +145,12 @@ export const JourneyDetailPage: React.FC<JourneyDetailPageProps> = ({ journey, o
                 ))}
               </ul>
             </div>
-
           </div>
         </div>
       </section>
 
       {/* Expected Outcomes */}
-      <section className="py-16 md:py-20 bg-white border-b border-[#BAC3CE]/40 text-right">
+      <section className="py-16 md:py-24 bg-white border-b border-[#BAC3CE]/40 text-right">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <span className="text-xs font-semibold text-[#0D5A63] block">ارزش عینی</span>
           <h2 className="text-2xl sm:text-3xl font-bold text-[#0C2340]">
@@ -183,7 +170,7 @@ export const JourneyDetailPage: React.FC<JourneyDetailPageProps> = ({ journey, o
 
       {/* Specific FAQ Section */}
       {journey.faqs.length > 0 && (
-        <section className="py-16 md:py-20 bg-[#EEF1F3] border-b border-[#BAC3CE]/40 text-right">
+        <section className="py-16 md:py-24 bg-[#EEF1F3] border-b border-[#BAC3CE]/40 text-right">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div>
               <span className="text-xs font-semibold text-[#0D5A63] block mb-1">پرسش‌های ویژه مسیر</span>
@@ -192,11 +179,13 @@ export const JourneyDetailPage: React.FC<JourneyDetailPageProps> = ({ journey, o
               </h2>
             </div>
 
-            <div className="space-y-4">
+            <div className="divide-y divide-[#BAC3CE]/50 border-t border-b border-[#BAC3CE]/50 bg-white rounded-3xl px-6 sm:px-8">
               {journey.faqs.map((f, idx) => (
-                <div key={idx} className="p-6 rounded-2xl bg-white border border-[#BAC3CE]/30 space-y-2">
+                <div key={idx} className="py-6 space-y-2">
                   <h3 className="text-sm sm:text-base font-bold text-[#0C2340]">{f.question}</h3>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{f.answer}</p>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed text-justify text-justify-inter-word">
+                    {f.answer}
+                  </p>
                 </div>
               ))}
             </div>
@@ -204,13 +193,19 @@ export const JourneyDetailPage: React.FC<JourneyDetailPageProps> = ({ journey, o
         </section>
       )}
 
-      {/* Final Journey CTA */}
-      <section className="py-16 md:py-20 bg-[#0C2340] text-white text-center">
-        <div className="max-w-3xl mx-auto px-4 space-y-5">
+      {/* Final Journey Parallax CTA */}
+      <ParallaxImageBand
+        imageSrc={editorialMedia.ctaLounge.src}
+        imageAlt={editorialMedia.ctaLounge.alt}
+        scrimClassName="bg-gradient-to-t from-[#081525] via-[#0C2340]/80 to-[#081525]/70"
+        className="text-white text-center"
+      >
+        <div className="py-20 md:py-28 max-w-3xl mx-auto px-4 space-y-5">
           <h2 className="text-2xl sm:text-3xl font-bold">{journey.finalCta.headline}</h2>
-          <p className="text-sm text-slate-300 leading-relaxed">{journey.finalCta.description}</p>
+          <p className="text-sm text-slate-200 leading-relaxed">{journey.finalCta.description}</p>
           <div className="pt-3">
             <button
+              type="button"
               onClick={() => onNavigate('/decision-engine')}
               className="inline-flex items-center gap-2 px-7 py-3.5 text-xs font-semibold text-white bg-[#3658B6] hover:bg-[#2B4696] rounded-xl shadow-lg transition-colors cursor-pointer"
             >
@@ -219,8 +214,7 @@ export const JourneyDetailPage: React.FC<JourneyDetailPageProps> = ({ journey, o
             </button>
           </div>
         </div>
-      </section>
-
+      </ParallaxImageBand>
     </div>
   );
 };

@@ -1,6 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Breadcrumbs } from '../layout/Breadcrumbs';
-import { insightsData } from '../../content/insights';
+import { editorialMedia } from '../../content/editorialMedia';
+import { EditorialPageHero } from '../ui/EditorialPageHero';
+import { DynamicCmsSectionsRenderer } from '../cms/DynamicCmsSectionsRenderer';
+import { siteCmsStore, CMS_UPDATED_EVENT, CmsPageContent } from '../../lib/siteCmsStore';
+import { InsightArticle } from '../../types';
 import { ArrowLeft, BookOpen, Clock, Calendar, CheckCircle2, Search, X, Tag } from 'lucide-react';
 import { useDocumentMeta } from '../../lib/useDocumentMeta';
 
@@ -11,40 +15,55 @@ interface InsightsPageProps {
 
 export const InsightsPage: React.FC<InsightsPageProps> = ({ onNavigate, selectedArticleSlug }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedCategory, setSelectedCategory] = useState<string>('همه دسته‌ها');
+  const [articles, setArticles] = useState<InsightArticle[]>(() =>
+    siteCmsStore.getActiveInsights()
+  );
+  const [pageMeta, setPageMeta] = useState<CmsPageContent>(() =>
+    siteCmsStore.getPageContent('insights')
+  );
 
-  const selectedArticle = selectedArticleSlug 
-    ? insightsData.find(a => a.slug === selectedArticleSlug)
+  useEffect(() => {
+    const sync = () => {
+      setArticles(siteCmsStore.getActiveInsights());
+      setPageMeta(siteCmsStore.getPageContent('insights'));
+    };
+    window.addEventListener(CMS_UPDATED_EVENT, sync);
+    return () => window.removeEventListener(CMS_UPDATED_EVENT, sync);
+  }, []);
+
+  const selectedArticle = selectedArticleSlug
+    ? articles.find((a) => a.slug === selectedArticleSlug) || null
     : null;
 
-  // Dynamic SEO Metadata for individual article or overview
   useDocumentMeta(
     selectedArticle
       ? {
           title: selectedArticle.title,
           description: selectedArticle.excerpt,
           canonicalPath: `/insights/${selectedArticle.slug}`,
-          ogType: 'article'
+          ogType: 'article',
         }
       : {
-          title: 'بینش‌ها و تحلیل‌های راهبردی',
-          description: 'مجموعه تحلیل‌ها و یادداشت‌های تخصصی گروه بین‌المللی مهام در حوزه تصمیم‌گیری، سیستم‌های سلامت و توسعه فرامرزی.',
-          canonicalPath: '/insights'
+          title: pageMeta.pageTitle || 'بینش‌ها و تحلیل‌های راهبردی',
+          description:
+            pageMeta.metaDescription ||
+            'مجموعه تحلیل‌ها و یادداشت‌های تخصصی گروه بین‌المللی مهام در حوزه تصمیم‌گیری، سیستم‌های سلامت و توسعه فرامرزی.',
+          canonicalPath: '/insights',
         }
   );
 
-  // Extract unique categories
   const categories = useMemo(() => {
-    const cats = Array.from(new Set(insightsData.map(a => a.category)));
+    const cats = Array.from(new Set(articles.map((a) => a.category)));
     return ['همه دسته‌ها', ...cats];
-  }, []);
+  }, [articles]);
 
-  // Filtered insights based on search and category
   const filteredArticles = useMemo(() => {
-    return insightsData.filter((article) => {
-      const matchesCategory = selectedCategory === 'همه دسته‌ها' || selectedCategory === 'all' 
-        ? true 
-        : article.category === selectedCategory;
+    return articles.filter((article) => {
+      const matchesCategory =
+        selectedCategory === 'همه دسته‌ها' || selectedCategory === 'all'
+          ? true
+          : article.category === selectedCategory;
 
       if (!searchQuery.trim()) {
         return matchesCategory;
@@ -54,30 +73,31 @@ export const InsightsPage: React.FC<InsightsPageProps> = ({ onNavigate, selected
       const inTitle = article.title.toLowerCase().includes(q);
       const inExcerpt = article.excerpt.toLowerCase().includes(q);
       const inCategory = article.category.toLowerCase().includes(q);
-      const inContent = article.content.some(p => p.toLowerCase().includes(q));
-      const inKeyTakeaways = article.keyTakeaways.some(k => k.toLowerCase().includes(q));
+      const inContent = (article.content || []).some((p) => p.toLowerCase().includes(q));
+      const inKeyTakeaways = (article.keyTakeaways || []).some((k) =>
+        k.toLowerCase().includes(q)
+      );
 
       return matchesCategory && (inTitle || inExcerpt || inCategory || inContent || inKeyTakeaways);
     });
-  }, [searchQuery, selectedCategory]);
+  }, [articles, searchQuery, selectedCategory]);
 
   if (selectedArticle) {
     return (
-      <div className="bg-[#F8F6F1] min-h-screen">
+      <div className="bg-[#F8F6F1] min-h-screen pt-28">
         <Breadcrumbs
           items={[
             { label: 'بینش‌ها و تحلیل‌ها', path: '/insights' },
-            { label: selectedArticle.title }
+            { label: selectedArticle.title },
           ]}
           onNavigate={onNavigate}
         />
 
-        <article className="py-16 md:py-24 text-right">
+        <article className="py-14 md:py-20 text-right">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                <span className="text-[#0D5A63] font-semibold bg-[#0D5A63]/10 px-2.5 py-1 rounded-md">{selectedArticle.category}</span>
+                <span className="text-[#0D5A63] font-semibold">{selectedArticle.category}</span>
                 <span aria-hidden="true">·</span>
                 <span className="flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5" />
@@ -90,92 +110,87 @@ export const InsightsPage: React.FC<InsightsPageProps> = ({ onNavigate, selected
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#0C2340] leading-tight">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#0C2340] leading-tight text-balance">
                 {selectedArticle.title}
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed border-r-2 border-[#3658B6] pr-4">
+              <p className="text-base sm:text-lg text-slate-600 leading-relaxed pt-2 border-t border-[#BAC3CE]/40">
                 {selectedArticle.excerpt}
               </p>
             </div>
 
-            {/* Key Takeaways Box */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-[#EEF1F3] border border-[#BAC3CE]/40 space-y-3">
-              <span className="text-xs font-bold text-[#0C2340] block">نکات کلیدی این تحلیل:</span>
-              <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
-                {selectedArticle.keyTakeaways.map((point, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#6DA616] mt-0.5 shrink-0" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {selectedArticle.keyTakeaways && selectedArticle.keyTakeaways.length > 0 && (
+              <div className="p-6 sm:p-8 rounded-2xl bg-[#EEF1F3] border border-[#BAC3CE]/40 space-y-3">
+                <span className="text-xs font-bold text-[#0C2340] block">نکات کلیدی این تحلیل:</span>
+                <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
+                  {selectedArticle.keyTakeaways.map((point, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#6DA616] mt-0.5 shrink-0" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-            {/* Article Content Paragraphs */}
-            <div className="space-y-6 text-sm sm:text-base text-slate-700 leading-loose">
-              {selectedArticle.content.map((p, idx) => (
+            <div className="space-y-6 text-sm sm:text-base text-slate-700 leading-loose text-justify text-justify-inter-word">
+              {(selectedArticle.content || []).map((p, idx) => (
                 <p key={idx}>{p}</p>
               ))}
             </div>
 
-            {/* Related Journey Link */}
-            {selectedArticle.relatedJourneySlug && (
-              <div className="pt-8 border-t border-[#BAC3CE]/40 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="pt-8 border-t border-[#BAC3CE]/40 flex flex-col sm:flex-row items-center justify-between gap-4">
+              {selectedArticle.relatedJourneySlug ? (
                 <button
+                  type="button"
                   onClick={() => onNavigate(`/journeys/${selectedArticle.relatedJourneySlug}`)}
                   className="inline-flex items-center gap-2 text-xs font-semibold text-[#3658B6] hover:text-[#2B4696] cursor-pointer"
                 >
                   <span>مشاهده مسیر مرتبط با این تحلیل</span>
                   <ArrowLeft className="w-3.5 h-3.5" />
                 </button>
+              ) : (
+                <div />
+              )}
 
-                <button
-                  onClick={() => onNavigate('/insights')}
-                  className="text-xs text-slate-500 hover:text-[#0C2340] cursor-pointer"
-                >
-                  بازگشت به فهرست مقالات
-                </button>
-              </div>
-            )}
-
+              <button
+                type="button"
+                onClick={() => onNavigate('/insights')}
+                className="text-xs text-slate-500 hover:text-[#0C2340] cursor-pointer"
+              >
+                بازگشت به فهرست مقالات
+              </button>
+            </div>
           </div>
         </article>
       </div>
     );
   }
 
+  const showHero = pageMeta.heroVisible !== false && !pageMeta.heroDeleted;
+
   return (
     <div className="bg-[#F8F6F1] min-h-screen">
-      <Breadcrumbs items={[{ label: 'بینش‌ها و تحلیل‌ها' }]} onNavigate={onNavigate} />
+      {showHero && (
+        <EditorialPageHero
+          breadcrumbs={[{ label: 'بینش‌ها و تحلیل‌ها' }]}
+          onNavigate={onNavigate}
+          kicker={pageMeta.heroKicker || 'اتاق فکر و تحلیل راهبردی'}
+          kickerEn={pageMeta.heroKickerEn || 'Mahaam Insights'}
+          title={pageMeta.heroTitle || 'بینش‌ها، تحلیل‌ها و جایگاه فکری'}
+          subtitle={
+            pageMeta.heroSubtitle ||
+            'مجموعه یادداشت‌های تحلیلی پیرامون الگوهای تصمیم‌گیری، سیستم‌های سلامت، بازارهای بین‌المللی و قواعد پایداری حضور فرامرزی.'
+          }
+          imageSrc={pageMeta.heroImage || editorialMedia.ctaLounge.src}
+          imageAlt={pageMeta.heroAlt || editorialMedia.ctaLounge.alt}
+        />
+      )}
 
-      <section className="bg-gradient-to-b from-[#081525] to-[#0C2340] text-white py-16 md:py-20 border-b border-white/10 text-right">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#9FC9E8]">
-            <BookOpen className="w-4 h-4" />
-            <span>اتاق فکر و تحلیل راهبردی</span>
-            <span aria-hidden="true">·</span>
-            <span>Mahaam Insights</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white leading-tight">
-            بینش‌ها، تحلیل‌ها و جایگاه فکری
-          </h1>
-
-          <p className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
-            مجموعه یادداشت‌های تحلیلی پیرامون الگوهای تصمیم‌گیری، سیستم‌های سلامت، بازارهای بین‌المللی و قواعد پایداری حضور فرامرزی.
-          </p>
-        </div>
-      </section>
-
-      <section className="py-12 md:py-16 text-right">
+      <section className={`${showHero ? 'py-12 md:py-20' : 'pt-32 pb-12 md:pt-40 md:pb-20'} text-right`}>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          
-          {/* Search and Filter Index Bar */}
           <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#BAC3CE]/40 shadow-sm space-y-4">
             <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-              
-              {/* Search Input */}
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
                 <input
@@ -187,6 +202,7 @@ export const InsightsPage: React.FC<InsightsPageProps> = ({ onNavigate, selected
                 />
                 {searchQuery && (
                   <button
+                    type="button"
                     onClick={() => setSearchQuery('')}
                     className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                     aria-label="پاک کردن جستجو"
@@ -196,14 +212,12 @@ export const InsightsPage: React.FC<InsightsPageProps> = ({ onNavigate, selected
                 )}
               </div>
 
-              {/* Match Counter Badge */}
-              <div className="flex items-center gap-2 self-end md:self-auto text-xs text-slate-500 font-medium">
-                <span className="w-2 h-2 rounded-full bg-[#6DA616]" />
-                <span>نمایش {filteredArticles.length} از {insightsData.length} مقاله</span>
+              <div className="flex items-center gap-2 self-end md:self-auto text-xs text-slate-500 font-medium tabular-nums">
+                <BookOpen className="w-3.5 h-3.5 text-[#3658B6]" />
+                <span>نمایش {filteredArticles.length} از {articles.length} مقاله</span>
               </div>
             </div>
 
-            {/* Category Filter Pills */}
             <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#EEF1F3]">
               <span className="text-[11px] font-semibold text-slate-400 flex items-center gap-1 ml-1">
                 <Tag className="w-3 h-3" />
@@ -212,6 +226,7 @@ export const InsightsPage: React.FC<InsightsPageProps> = ({ onNavigate, selected
               {categories.map((cat) => (
                 <button
                   key={cat}
+                  type="button"
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                     selectedCategory === cat
@@ -225,7 +240,6 @@ export const InsightsPage: React.FC<InsightsPageProps> = ({ onNavigate, selected
             </div>
           </div>
 
-          {/* Articles Grid or Empty State */}
           {filteredArticles.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {filteredArticles.map((art) => (
@@ -235,7 +249,7 @@ export const InsightsPage: React.FC<InsightsPageProps> = ({ onNavigate, selected
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between text-xs text-slate-400">
-                      <span className="font-semibold text-[#0D5A63] bg-[#0D5A63]/10 px-2 py-0.5 rounded-md">{art.category}</span>
+                      <span className="font-semibold text-[#0D5A63]">{art.category}</span>
                       <span>{art.readTime}</span>
                     </div>
 
@@ -243,13 +257,14 @@ export const InsightsPage: React.FC<InsightsPageProps> = ({ onNavigate, selected
                       {art.title}
                     </h2>
 
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed text-justify text-justify-inter-word">
                       {art.excerpt}
                     </p>
                   </div>
 
                   <div className="pt-6 mt-6 border-t border-[#EEF1F3] flex items-center justify-between">
                     <button
+                      type="button"
                       onClick={() => onNavigate(`/insights/${art.slug}`)}
                       className="inline-flex items-center gap-2 text-xs font-semibold text-[#3658B6] group-hover:text-[#2B4696] cursor-pointer"
                     >
@@ -271,6 +286,7 @@ export const InsightsPage: React.FC<InsightsPageProps> = ({ onNavigate, selected
                 می‌توانید عبارت دیگری جستجو کنید یا فیلتر دسته‌بندی را بر روی «همه دسته‌ها» تنظیم نمایید.
               </p>
               <button
+                type="button"
                 onClick={() => {
                   setSearchQuery('');
                   setSelectedCategory('همه دسته‌ها');
@@ -281,9 +297,10 @@ export const InsightsPage: React.FC<InsightsPageProps> = ({ onNavigate, selected
               </button>
             </div>
           )}
-
         </div>
       </section>
+
+      <DynamicCmsSectionsRenderer slug="insights" onNavigate={onNavigate} />
     </div>
   );
 };

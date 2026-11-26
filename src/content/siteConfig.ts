@@ -6,52 +6,144 @@
 export const siteConfig = {
   name: 'گروه بین‌المللی مهام',
   englishName: 'Mahaam International Group',
-  tagline: 'همراه تصمیم‌های مهم و مسیرهای آینده',
-  description: 'گروه بین‌المللی مهام همراه افراد، متخصصان، مدیران و سازمان‌هاست تا فرصت‌های توسعه، ارتباطات حرفه‌ای و تجربه‌های بین‌المللی متناسب با شرایط واقعی خود را بهتر بشناسند.',
+  tagline: 'توسعه فرصت‌های بین‌المللی برای متخصصان، مدیران و سرمایه‌گذاران',
+  description:
+    'گروه مهام با تجربه بین‌المللی و شبکه ارتباطی خود، زمینه توسعه کسب‌وکار، فعالیت حرفه‌ای و فرصت‌های اقتصادی در بازارهای منتخب را فراهم می‌کند.',
   logo: '/site_logo.png',
-  
+
   navigation: [
-    { label: 'خانه', href: '/' },
-    { 
-      label: 'مخاطبان', 
+    {
+      label: 'فرصت‌های بین‌المللی',
+      href: '/opportunities',
+      children: [
+        {
+          label: 'توسعه کسب‌وکار بین‌المللی',
+          href: '/opportunities/business-development',
+          desc: 'توسعه بازار، ایجاد ارتباطات تجاری و ورود به بازارهای جدید',
+        },
+        {
+          label: 'سرمایه‌گذاری و مشارکت اقتصادی',
+          href: '/opportunities/investment',
+          desc: 'فرصت‌های اقتصادی، پروژه‌های منتخب و مدل‌های مشارکت',
+        },
+        {
+          label: 'ارتباطات تجاری و حرفه‌ای',
+          href: '/opportunities/business-relations',
+          desc: 'شبکه‌سازی، ایجاد ارتباط و توسعه همکاری بین‌المللی',
+        },
+        {
+          label: 'اقامت و حضور بین‌المللی',
+          href: '/opportunities/international-presence',
+          desc: 'اقامت قانونی، حضور بین‌المللی و استقرار فردی و خانوادگی در بازارهای هدف',
+        },
+      ],
+    },
+    {
+      label: 'حوزه‌های تخصصی',
+      href: '/programs',
+      children: [
+        {
+          label: 'پزشکی و سلامت',
+          href: '/programs/healthcare',
+          desc: 'برنامه‌های تخصصی پزشکی و ارتباطات حوزه سلامت',
+        },
+        {
+          label: 'حقوق و خدمات حرفه‌ای',
+          href: '/programs/legal',
+          desc: 'شناخت ساختارهای حقوقی و ارتباطات تخصصی',
+        },
+        {
+          label: 'مدیریت و صنعت',
+          href: '/programs/management-industry',
+          desc: 'شناخت صنایع، برنامه‌های مدیریتی و ارتباطات اقتصادی',
+        },
+        {
+          label: 'تجارت و نمایشگاه‌ها',
+          href: '/programs/business-exhibitions',
+          desc: 'رویدادهای تخصصی، شناخت بازار و ارتباطات تجاری',
+        },
+      ],
+    },
+    {
+      label: 'مخاطبان',
       href: '/audiences',
       children: [
-        { label: 'پزشکان و سلامت', href: '/audiences/health', desc: 'برای متخصصان حوزه بهداشت و درمان' },
-        { label: 'وکلا و حقوقی', href: '/audiences/law', desc: 'برای متخصصان حقوق و مشاوران قانونی' },
-        { label: 'مدیران', href: '/audiences/management', desc: 'برای مدیران ارشد و استراتژیک' },
-        { label: 'صاحبان کسب‌وکار', href: '/audiences/business', desc: 'برای کارآفرینان و توسعه بازار' },
-        { label: 'متخصصان', href: '/audiences/specialists', desc: 'برای مهندسان، پژوهشگران و اساتید' },
-      ]
+        {
+          label: 'پزشکان و متخصصان سلامت',
+          href: '/audiences/health',
+          desc: 'توسعه فرصت‌های حرفه‌ای و اقتصادی حوزه سلامت',
+        },
+        {
+          label: 'وکلا و متخصصان حقوقی',
+          href: '/audiences/law',
+          desc: 'توسعه ارتباطات و فعالیت‌های بین‌المللی حقوقی',
+        },
+        {
+          label: 'مدیران و صاحبان کسب‌وکار',
+          href: '/audiences/management',
+          desc: 'توسعه بازار، ارتباطات تجاری و فرصت‌های کسب‌وکار',
+        },
+        {
+          label: 'سرمایه‌گذاران و کارآفرینان',
+          href: '/audiences/investors',
+          desc: 'بررسی فرصت‌های اقتصادی و مشارکت بین‌المللی',
+        },
+      ],
     },
-    { 
-      label: 'مسیرها', 
-      href: '/journeys',
+    {
+      label: 'تجربه و شبکه مهام',
+      href: '/experiences',
       children: [
-        { label: 'کشف فرصت‌ها', href: '/journeys/discovery', desc: 'شناخت گزینه‌ها و تحلیل شرایط' },
-        { label: 'تجربه‌های بین‌المللی', href: '/journeys/experience', desc: 'شناخت میدانی محیط‌ها و مجموعه‌ها' },
-        { label: 'استقرار و توسعه', href: '/journeys/development', desc: 'زیرساخت‌های شروع فعالیت' },
-        { label: 'رشد و همکاری بلندمدت', href: '/journeys/growth', desc: 'توسعه ارتباطات و پروژه‌های مشترک' },
-      ]
+        {
+          label: 'برخی تجربه‌های حوزه بین‌الملل',
+          href: '/experiences',
+          desc: 'برنامه‌های اجراشده، حوزه‌های تجربه و نمونه مسیرها',
+        },
+        {
+          label: 'شبکه بین‌المللی',
+          href: '/network',
+          desc: 'ارتباطات، شرکای اجرایی و دسترسی به ظرفیت‌ها',
+        },
+      ],
     },
-    { label: 'ارزیابی مسیر', href: '/decision-engine' },
-    { label: 'تجربه‌ها', href: '/experiences' },
-    { label: 'بینش‌ها', href: '/insights' },
-    { label: 'درباره گروه مهام', href: '/about' },
-    { label: 'ارتباط با ما', href: '/contact' },
+    {
+      label: 'درباره مهام',
+      href: '/about',
+      children: [
+        {
+          label: 'معرفی گروه مهام',
+          href: '/about#origin',
+          desc: 'هویت، تجربه و زیرساخت فعالیت بین‌المللی',
+        },
+        {
+          label: 'رویکرد فعالیت',
+          href: '/about#how-it-works',
+          desc: 'اصول شناخت، طراحی و توسعه مسیرهای همکاری',
+        },
+        {
+          label: 'همکاری با مهام',
+          href: '/about#collaboration-process',
+          desc: 'فرآیند چهارمرحله‌ای همکاری و بررسی فرصت‌ها',
+        },
+      ],
+    },
+    { label: 'ارتباط با مهام', href: '/contact' },
   ],
 
   contact: {
-    phone: '۰۲۱-۲۲۶۶۳۰۰۲',
-    phoneSecondary: '۰۲۱-۲۲۶۶۳۰۰۱',
-    rawPhone: '+982122663002',
-    rawPhoneSecondary: '+982122663001',
+    phone: '۰۲۱-۲۲۶۶۳۰۰۱',
+    phoneSecondary: '۰۲۱-۲۲۶۶۳۰۰۲',
+    rawPhone: '+982122663001',
+    rawPhoneSecondary: '+982122663002',
     email: 'info@mahaam.ir',
     inquiryEmail: 'inquiry@mahaam.ir',
     address: 'تهران، خیابان جردن (نلسون ماندلا)، خیابان سلطانی (سایه)، پلاک ۸۲، طبقه چهارم',
     workingHours: 'شنبه تا چهارشنبه ۹:۳۰ الی ۱۷:۳۰',
     social: [
+      { name: 'Telegram', href: 'https://t.me/MahaamGroup' },
+      { name: 'Instagram', href: 'https://instagram.com/Mahaam.Group' },
+      { name: 'WhatsApp', href: 'https://wa.me/MahaamGroup' },
       { name: 'LinkedIn', href: 'https://linkedin.com/company/mahaam-group' },
-      { name: 'Telegram', href: 'https://t.me/mahaam_insights' },
       { name: 'Aparat', href: 'https://aparat.com/mahaam' },
     ]
   },

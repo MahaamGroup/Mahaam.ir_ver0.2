@@ -717,11 +717,11 @@ export const AiChatModal: React.FC = () => {
 
                   <div className="pt-2 flex items-center justify-between gap-3">
                     <a
-                      href="tel:+982122663002"
+                      href="tel:+982122663001"
                       className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-[#3658B6] transition-colors"
                     >
                       <Phone className="w-3.5 h-3.5" />
-                      <span>تماس مستقیم: ۰۲۱-۲۲۶۶۳۰۰۲</span>
+                      <span>تماس مستقیم: ۰۲۱-۲۲۶۶۳۰۰۱</span>
                     </a>
 
                     <button
